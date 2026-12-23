@@ -1,0 +1,21 @@
+# Image Processing
+opencv-python
+scikit-image
+Pillow
+
+# Data Processing
+numpy
+pandas
+
+# Visualization
+matplotlib
+
+# Machine Learning
+scikit-learn
+
+# Web Interface
+streamlit
+
+# Development
+jupyter
+ipykernel
