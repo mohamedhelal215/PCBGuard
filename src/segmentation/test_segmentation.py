@@ -1,12 +1,3 @@
-"""Runnable synthetic example for the preprocessing-to-segmentation contract.
-
-Run from the repository root with:
-    python -m src.segmentation.test_segmentation
-
-This example checks wiring and output format only. Use the DeepPCB dataset for
-meaningful segmentation metrics.
-"""
-
 from pathlib import Path
 
 import cv2
@@ -17,7 +8,6 @@ from src.segmentation.segmentation import segmentation_pipeline
 
 
 def main() -> None:
-    # Make a simple reference PCB trace, then remove a section to simulate a defect.
     template = np.zeros((400, 600, 3), dtype=np.uint8)
     cv2.rectangle(template, (50, 150), (550, 190), (255, 255, 255), -1)
     test = template.copy()
@@ -27,7 +17,6 @@ def main() -> None:
         "image_id": "synthetic_open_circuit",
         "template": template,
         "test": test,
-        # DeepPCB annotation format (xyxy plus class_id).
         "annotations": [{
             "x1": 280, "y1": 150, "x2": 311, "y2": 191,
             "class_id": 1,
@@ -60,7 +49,6 @@ def main() -> None:
     print(f"Boxes: {result['defects']}")
     print(f"Synthetic localization metrics: {result['evaluation']}")
     print(f"Images saved to: {output_dir}")
-    print("Note: synthetic metrics verify the example wiring, not DeepPCB performance.")
 
 
 if __name__ == "__main__":

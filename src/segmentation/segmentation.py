@@ -23,7 +23,6 @@ def segment_defects(
     threshold: int = 30,
     difference: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """Threshold the absolute template/test difference into a binary mask."""
     template_gray = _gray(template, "template")
     test_gray = _gray(test, "test")
     if template_gray.shape != test_gray.shape:
@@ -45,7 +44,6 @@ def segment_defects(
 
 
 def clean_mask(binary: np.ndarray, kernel_size: int = 3) -> np.ndarray:
-    """Remove isolated pixels and close small gaps in a binary difference mask."""
     if binary is None or not isinstance(binary, np.ndarray) or binary.ndim != 2:
         raise ValueError("binary must be a 2D numpy image")
     if kernel_size < 1 or kernel_size % 2 == 0:
@@ -58,7 +56,6 @@ def clean_mask(binary: np.ndarray, kernel_size: int = 3) -> np.ndarray:
 
 
 def localize_defects(binary: np.ndarray, min_area: float = 5) -> List[Dict[str, Any]]:
-    """Return connected candidate regions as dictionaries with xyxy boxes."""
     if binary is None or not isinstance(binary, np.ndarray) or binary.ndim != 2:
         raise ValueError("binary must be a 2D numpy image")
     if min_area < 0:
@@ -85,7 +82,6 @@ def localize_defects(binary: np.ndarray, min_area: float = 5) -> List[Dict[str, 
 
 
 def draw_defects(image: np.ndarray, defects: List[Dict[str, Any]]) -> np.ndarray:
-    """Draw candidate boxes on a copy of the test image."""
     if image is None or not isinstance(image, np.ndarray):
         raise ValueError("image must be a numpy image")
     output = image.copy()
@@ -102,7 +98,6 @@ def draw_defects(image: np.ndarray, defects: List[Dict[str, Any]]) -> np.ndarray
 
 
 def extract_regions(image: np.ndarray, defects: List[Dict[str, Any]]) -> List[np.ndarray]:
-    """Crop candidate regions from an image, clipping boxes to image bounds."""
     height, width = image.shape[:2]
     regions = []
     for defect in defects:
@@ -115,7 +110,6 @@ def extract_regions(image: np.ndarray, defects: List[Dict[str, Any]]) -> List[np
 
 
 def _annotation_box(annotation: Dict[str, Any]) -> Tuple[int, int, int, int]:
-    """Accept DeepPCB annotations and localized boxes in either xyxy format."""
     if all(key in annotation for key in ("x1", "y1", "x2", "y2")):
         return tuple(int(annotation[key]) for key in ("x1", "y1", "x2", "y2"))
     x, y = int(annotation["x"]), int(annotation["y"])
@@ -126,7 +120,6 @@ def evaluate_localization(
     defects: List[Dict[str, Any]], annotations: List[Dict[str, Any]],
     image_shape: Tuple[int, ...], iou_threshold: float = 0.1,
 ) -> Dict[str, Any]:
-    """Greedily match predicted boxes to DeepPCB annotations and report metrics."""
     height, width = image_shape[:2]
     if not 0 <= iou_threshold <= 1:
         raise ValueError("iou_threshold must be between 0 and 1")
@@ -170,13 +163,6 @@ def segmentation_pipeline(
     min_area: float = 5,
     kernel_size: int = 3,
 ) -> Dict[str, Any]:
-    """Run localization from a preprocessing sample or a template/test pair.
-
-    A preprocessing sample may provide ``template_gray``, ``test_gray`` and
-    ``difference``. If raw images are supplied, they are converted to grayscale
-    and the difference is computed here. The result keeps annotations and IDs
-    available for downstream evaluation/integration.
-    """
     sample = template if isinstance(template, dict) else None
     if sample is not None:
         template_image = sample.get("template_gray", sample.get("template"))
