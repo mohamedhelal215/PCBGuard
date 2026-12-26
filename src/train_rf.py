@@ -8,7 +8,7 @@ from sklearn.model_selection import train_test_split
 
 df = pd.read_csv("features_trainval.csv")
 
-X, y = df.drop(columns=[c for c in ["label", "Image", "image_id"] if c in df.columns]).select_dtypes(include="number").fillna(0), df["label"]
+X = df.drop(columns=[c for c in ["label", "Image", "image_id"] if c in df.columns]).select_dtypes(include="number").fillna(0), df["label"]
 
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
 m = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1).fit(X_tr, y_tr)
